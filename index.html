@@ -93,6 +93,24 @@ input,select{width:100%;padding:12px 13px;border-radius:13px;border:1px solid va
 .empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
 footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px solid var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.ukgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.ukgrid .full{grid-column:1/-1}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.mini .kpi b{font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+tr:hover td{background:rgba(255,255,255,.025)}
+.ok{color:#6ee7b7;font-weight:900}.warn{color:#fcd34d;font-weight:900}.bad{color:#fda4af;font-weight:900}
+.bar{height:10px;background:#1c2747;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--purple),var(--pink))}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.feed{display:grid;gap:10px}.feed .alert{align-items:flex-start}
+.score{font-size:42px;font-weight:950;letter-spacing:-.04em}
+input[type=range]{accent-color:var(--teal);padding:0}
+.sim{font-size:12px;color:#fcd34d;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+@media(max-width:980px){.ukgrid{grid-template-columns:1fr}.mini{grid-template-columns:1fr 1fr} .tablewrap{overflow-x:auto} table{min-width:720px}}
+@media(max-width:560px){.mini{grid-template-columns:1fr}}
 @media(max-width:980px){.hero,.grid{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{padding:16px 13px 55px}.hero-card,.card{padding:17px}.kpis{grid-template-columns:1fr 1fr;padding:13px}.toolbar{grid-template-columns:1fr}.nav{display:none}}
 </style>
@@ -102,7 +120,7 @@ footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px sol
   <div class="bar">
     <div><div class="logo">fleet<span>pulse</span></div><div class="tag">Live delivery operations · by Vinoraj</div></div>
     <nav class="nav" aria-label="FleetPulse sections">
-      <a href="#map">Live map</a><a href="#fleet">Fleet</a><a href="#jobs">Jobs</a><a href="#tracking">Customer tracking</a><a href="#alerts">Alerts</a>
+      <a href="#map">Live map</a><a href="#fleet">Fleet</a><a href="#jobs">Jobs</a><a href="#tracking">Customer tracking</a><a href="#alerts">Alerts</a><a href="#compliance">UK compliance</a><a href="#ev">EV planner</a><a href="#safety">AI safety</a><a href="#dispatch">AI dispatch</a><a href="#compare">Compare</a>
     </nav>
     <div class="live"><span class="dot" aria-hidden="true"></span><span id="liveLabel">Simulation live</span></div>
   </div>
@@ -113,7 +131,7 @@ footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px sol
     <div class="hero-card">
       <div class="eyebrow">Manchester delivery network</div>
       <h1 id="page-title">Every van. Every parcel.<br><span class="grad">One live pulse.</span></h1>
-      <p class="lead">FleetPulse helps dispatchers see moving vehicles, assign delivery jobs, warn customers about delays and keep every route on time — in one friendly dashboard.</p>
+      <p class="lead">The all-in-one UK fleet platform for SMEs: live tracking, ULEZ & Clean Air Zone compliance, EV transition planning, AI dashcam safety coaching, AI dispatch and customer tracking — without a long contract. <span class="sim">Front-end demo · simulated telematics</span></p>
       <div class="controls">
         <button class="btn" id="playBtn" type="button" aria-pressed="true">⏸ Pause simulation</button>
         <button class="btn secondary" id="speedBtn" type="button">Speed: 1×</button>
@@ -199,6 +217,112 @@ footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px sol
       </section>
     </aside>
   </div>
+
+  <section class="card" id="compliance" aria-labelledby="comp-title">
+    <h2 id="comp-title">🇬🇧 UK Compliance Centre</h2>
+    <p class="sub">ULEZ / Clean Air Zone status, MOT, tax, insurance, licence points, driver hours and FORS-style walkaround checks — before a fine happens. <span class="sim">Simulated DVLA-style data</span></p>
+    <div class="pillrow">
+      <button class="btn small" type="button" id="ulezBtn">Check ULEZ / CAZ now</button>
+      <button class="btn secondary small" type="button" id="walkBtn">Start walkaround check</button>
+      <span class="meta" id="walkStatus">Walkaround: not started today</span>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Vehicle</th><th>Fuel / Euro</th><th>ULEZ London</th><th>MOT</th><th>Tax</th><th>Insurance</th><th>Driver licence</th><th>Driver hours</th></tr></thead><tbody id="compBody"></tbody></table></div>
+    <p class="meta">⚠️ Non-compliant vans entering London ULEZ face a <strong>£12.50 daily charge</strong> (plus possible penalty if unpaid). Clean Air Zones also operate in cities including Birmingham, Bristol, Sheffield and Newcastle — FleetPulse warns dispatch before assigning a non-compliant vehicle.</p>
+  </section>
+
+  <div class="ukgrid">
+    <section class="card" id="ev" aria-labelledby="ev-title">
+      <h2 id="ev-title">🔋 EV Transition Planner</h2>
+      <p class="sub">Battery, range-aware routing, depot charging and ZEV mandate readiness. <span class="sim">Simulated</span></p>
+      <div class="mini">
+        <div class="kpi"><b id="zevScore">–</b><span>ZEV mandate readiness</span></div>
+        <div class="kpi"><b id="co2Saved">–</b><span>CO₂ saved vs diesel / month</span></div>
+        <div class="kpi"><b id="chargeSave">–</b><span>Off-peak charging saving</span></div>
+      </div>
+      <div id="evList"></div>
+      <label><strong>Depot charging start time</strong> <span class="meta" id="chargeTimeLabel"></span></label>
+      <input type="range" id="chargeTime" min="0" max="23" value="23" aria-label="Depot charging start hour">
+      <div class="pillrow"><button class="btn small" type="button" id="chargeBtn">Optimise charging schedule</button></div>
+      <p class="meta" id="chargePlan">Smart schedule: charge EVs 23:00–05:00 on off-peak tariff, ready for 06:30 first routes.</p>
+    </section>
+
+    <section class="card" id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title">🤖 AI Safety Coach</h2>
+      <p class="sub">AI dashcam events, driver scores and coaching — fewer incidents, lower insurance risk. <span class="sim">Simulated dashcam</span></p>
+      <div class="mini">
+        <div class="kpi"><b id="fleetScore">–</b><span>Fleet safety score</span></div>
+        <div class="kpi"><b id="riskEvents">–</b><span>Risk events this week</span></div>
+        <div class="kpi"><b>£–</b><span>Insurance saving potential*</span></div>
+      </div>
+      <div class="feed" id="dashFeed"></div>
+      <h3>🏆 Driver league table</h3>
+      <div id="league"></div>
+      <div class="pillrow"><button class="btn small purple" type="button" id="coachBtn">Send coaching tips</button></div>
+      <p class="meta">*Illustrative only; insurers set premiums.</p>
+    </section>
+
+    <section class="card" id="dispatch" aria-labelledby="dispatch-title">
+      <h2 id="dispatch-title">🧠 AI Dispatch</h2>
+      <p class="sub">One-click route optimisation, dynamic re-routing and failed-delivery reattempts. <span class="sim">Simulated AI</span></p>
+      <div class="mini">
+        <div class="kpi"><b id="optMiles">–</b><span>Miles saved</span></div>
+        <div class="kpi"><b id="optTime">–</b><span>Time saved</span></div>
+        <div class="kpi"><b id="optCo2">–</b><span>CO₂ saved</span></div>
+      </div>
+      <div class="pillrow">
+        <button class="btn" type="button" id="optimiseBtn">✨ Optimise all routes</button>
+        <button class="btn secondary" type="button" id="rerouteBtn">🚦 Re-route around traffic</button>
+        <button class="btn secondary" type="button" id="reattemptBtn">↩️ Plan failed-delivery reattempts</button>
+      </div>
+      <div class="feed" id="dispatchFeed"><div class="empty">Tap “Optimise all routes” to see AI savings for today's jobs.</div></div>
+    </section>
+
+    <section class="card" id="maintenance" aria-labelledby="maint-title">
+      <h2 id="maint-title">🔧 Predictive Maintenance</h2>
+      <p class="sub">Health scores and next-service prediction before breakdowns cost you a day. <span class="sim">Simulated sensors</span></p>
+      <div id="maintList"></div>
+      <div class="toolbar" style="grid-template-columns:1fr auto">
+        <input id="defectText" placeholder="Report a defect e.g. VAN-02 brake noise">
+        <button class="btn small" type="button" id="defectBtn">Report defect</button>
+      </div>
+      <div class="feed" id="defectFeed"></div>
+    </section>
+  </div>
+
+  <section class="card" id="carbon" aria-labelledby="carbon-title">
+    <h2 id="carbon-title">🌍 Carbon, SECR & Cost Report</h2>
+    <p class="sub">Board-ready numbers for UK reporting and customer tenders. <span class="sim">Estimated from simulated fleet data</span></p>
+    <div class="mini">
+      <div class="kpi"><b id="carbonTotal">–</b><span>CO₂e this month</span></div>
+      <div class="kpi"><b id="costDelivery">–</b><span>Cost per delivery</span></div>
+      <div class="kpi"><b id="fuelCost">–</b><span>Fuel + charging cost</span></div>
+    </div>
+    <p class="meta" id="secrText"></p>
+    <div class="pillrow"><button class="btn small" type="button" id="secrBtn">Download SECR summary (.txt)</button></div>
+  </section>
+
+  <section class="card" id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">⚖️ FleetPulse vs the UK market</h2>
+    <p class="sub">Honest comparison for UK SMEs. Competitor details summarised from public positioning; always confirm current pricing/terms with each provider. <span class="sim">Research summary, Jan 2027</span></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Platform</th><th>Best for</th><th>AI dashcam / safety</th><th>UK compliance (ULEZ/CAZ, MOT)</th><th>EV transition</th><th>Pricing style</th><th>Contract flexibility</th></tr></thead>
+      <tbody>
+        <tr><td><strong>💜 FleetPulse</strong></td><td>UK SMEs wanting everything in one</td><td>✅ Included concept</td><td>✅ Built-in centre</td><td>✅ Planner + charging</td><td>Transparent, SME-friendly concept</td><td>✅ No long contract concept</td></tr>
+        <tr><td><strong>Samsara</strong></td><td>Large / enterprise fleets</td><td>✅ Strong AI dashcams</td><td>Partial / via integrations</td><td>✅ EV tools</td><td>Quote-based, premium</td><td>Typically multi-year</td></tr>
+        <tr><td><strong>Webfleet</strong> (Bridgestone)</td><td>Mid-size fleets, tyres/service</td><td>✅ Camera options</td><td>Partial</td><td>✅ EV reporting</td><td>Quote / reseller</td><td>Contract terms vary</td></tr>
+        <tr><td><strong>Quartix</strong></td><td>Simple GPS tracking, small fleets</td><td>Limited / add-ons</td><td>Limited</td><td>Limited</td><td>Published from about £9.99/vehicle/month*</td><td>Shorter terms advertised*</td></tr>
+        <tr><td><strong>RAM Tracking</strong></td><td>UK SME tracking + cameras</td><td>✅ Camera options</td><td>Partial</td><td>Some EV support</td><td>Quote-based</td><td>Contract terms vary</td></tr>
+      </tbody>
+    </table></div>
+    <p class="meta">*Quartix published entry pricing is commonly advertised around £9.99 per vehicle per month; check quartix.com for current price, hardware and term. Samsara/Webfleet/RAM are typically quote-based.</p>
+    <h3>💡 Why FleetPulse is different</h3>
+    <div class="ukgrid">
+      <div class="alert"><div class="ico">🇬🇧</div><div><strong>Built for UK SMEs first</strong><p>ULEZ/CAZ, MOT/tax/insurance countdowns, FORS-style checks and SECR carbon in the core product — not an add-on.</p></div></div>
+      <div class="alert"><div class="ico">🧩</div><div><strong>All-in-one, no module maze</strong><p>Tracking + AI safety + AI dispatch + EV planner + customer tracking in one dashboard and one bill.</p></div></div>
+      <div class="alert"><div class="ico">📄</div><div><strong>No long contract concept</strong><p>Start small, scale vehicle by vehicle. Designed to earn renewal with results, not lock-in.</p></div></div>
+      <div class="alert"><div class="ico">📍</div><div><strong>Customer tracking included</strong><p>Branded live ETA page for every delivery — fewer “where is my parcel?” calls from day one.</p></div></div>
+    </div>
+  </section>
 </main>
 
 <footer>Built by <a href="https://vinoraj.co.uk">Vinoraj Sinnarasa</a> · FleetPulse demo data is simulated and saved only in your browser.</footer>
@@ -400,6 +524,69 @@ $("resetBtn").onclick=()=>{
 $("search").addEventListener("input",renderVehicles);
 $("statusFilter").addEventListener("change",renderVehicles);
 $("trackSelect").addEventListener("change",e=>{selectedJob=e.target.value;renderTracking();});
+
+/* ===== UK market upgrade: compliance, EV, AI safety, dispatch, maintenance, carbon ===== */
+const UK = {
+ "VAN-01":{fuel:"Electric",euro:"Zero emission",ulez:true,mot:214,tax:180,ins:96,points:0,hours:"7.5h left",soc:82,range:168,health:94,score:96,service:"in 8,200 miles"},
+ "VAN-02":{fuel:"Diesel",euro:"Euro 5",ulez:false,mot:23,tax:41,ins:18,points:6,hours:"2.1h left",soc:null,range:null,health:71,score:78,service:"in 900 miles"},
+ "VAN-03":{fuel:"Electric",euro:"Zero emission",ulez:true,mot:301,tax:240,ins:150,points:0,hours:"8.0h left",soc:64,range:132,health:91,score:93,service:"in 6,400 miles"},
+ "VAN-04":{fuel:"Petrol hybrid",euro:"Euro 6",ulez:true,mot:88,tax:65,ins:44,points:3,hours:"6.4h left",soc:48,range:210,health:86,score:90,service:"in 3,100 miles"},
+ "VAN-05":{fuel:"Diesel",euro:"Euro 6",ulez:true,mot:12,tax:29,ins:210,points:0,hours:"4.8h left",soc:null,range:null,health:79,score:88,service:"in 1,700 miles"},
+ "VAN-06":{fuel:"Diesel",euro:"Euro 6",ulez:true,mot:6,tax:112,ins:73,points:9,hours:"Rest day",soc:null,range:null,health:58,score:82,service:"NOW — brake inspection"}
+};
+const ukOf=v=>UK[v.id]||{fuel:"Diesel",euro:"Euro 6",ulez:true,mot:90,tax:90,ins:90,points:0,hours:"8h left",soc:null,range:null,health:85,score:88,service:"in 4,000 miles"};
+const dayBadge=d=>d<=14?`<span class="bad">${d} days ⚠️</span>`:d<=45?`<span class="warn">${d} days</span>`:`<span class="ok">${d} days</span>`;
+let defects=JSON.parse(localStorage.getItem("fleetpulse-defects")||"[]");
+function renderUK(){
+  $("compBody").innerHTML=state.vehicles.map(v=>{const u=ukOf(v);return `<tr><td><strong>${esc(v.id)}</strong><br><span class="meta">${esc(v.driver)}</span></td><td>${u.fuel}<br><span class="meta">${u.euro}</span></td><td>${u.ulez?'<span class="ok">✅ Compliant</span>':'<span class="bad">❌ £12.50/day London</span>'}</td><td>${dayBadge(u.mot)}</td><td>${dayBadge(u.tax)}</td><td>${dayBadge(u.ins)}</td><td>${u.points===0?'<span class="ok">0 points</span>':u.points>=9?`<span class="bad">${u.points} points</span>`:`<span class="warn">${u.points} points</span>`}</td><td>${u.hours}</td></tr>`;}).join("");
+  const evs=state.vehicles.filter(v=>ukOf(v).soc!==null);
+  const zev=Math.round(state.vehicles.filter(v=>ukOf(v).fuel==="Electric").length/state.vehicles.length*100);
+  $("zevScore").textContent=zev+"% electric";
+  $("co2Saved").textContent=(evs.length*0.42).toFixed(2)+" t";
+  $("chargeSave").textContent="£"+Math.round(evs.length*186)+"/mo";
+  $("evList").innerHTML=evs.map(v=>{const u=ukOf(v);const low=u.soc<55;return `<div class="alert"><div class="ico">${low?"🪫":"🔋"}</div><div style="flex:1"><strong>${esc(v.id)} · ${esc(v.driver)}</strong> <span class="${low?"warn":"ok"}">${u.soc}% · ~${u.range} miles</span><div class="bar" style="margin-top:8px"><i style="width:${u.soc}%"></i></div><p>${low?"Range-aware routing: keep to short urban drops, charge tonight.":"Good for full route today."}</p></div></div>`;}).join("");
+  const scores=state.vehicles.map(v=>({driver:v.driver,score:ukOf(v).score})).sort((a,b)=>b.score-a.score);
+  $("fleetScore").textContent=Math.round(scores.reduce((a,b)=>a+b.score,0)/scores.length)+"/100";
+  $("riskEvents").textContent="7";
+  $("dashFeed").innerHTML=[
+    ["📹","Harsh braking — VAN-02, Bury","AI dashcam clipped event. Following distance coaching sent."],
+    ["📵","Phone-use alert — VAN-06 depot yard","Driver acknowledged. No repeat this week."],
+    ["🚀","Speeding 34 in 30 — VAN-05, Trafford","Gentle in-cab alert; speed corrected in 6 seconds."],
+    ["⭐","Smooth driving streak — Amara Khan","5 days, zero risk events. League leader."]
+  ].map(e=>`<div class="alert"><div class="ico">${e[0]}</div><div><strong>${e[1]}</strong><p>${e[2]}</p></div></div>`).join("");
+  $("league").innerHTML=scores.map((d,i)=>`<div class="alert"><div class="ico">${["🥇","🥈","🥉"][i]||"•"}</div><div style="flex:1"><strong>${esc(d.driver)}</strong><div class="bar" style="margin-top:6px"><i style="width:${d.score}%"></i></div></div><strong>${d.score}</strong></div>`).join("");
+  $("maintList").innerHTML=state.vehicles.map(v=>{const u=ukOf(v);const c=u.health<65?"bad":u.health<82?"warn":"ok";return `<div class="alert"><div class="ico">${u.health<65?"🛑":u.health<82?"⚠️":"✅"}</div><div style="flex:1"><strong>${esc(v.id)} health <span class="${c}">${u.health}/100</span></strong><div class="bar" style="margin-top:6px"><i style="width:${u.health}%"></i></div><p>Next service predicted: ${u.service}. ${v.id==="VAN-06"?"Do not dispatch until brake inspection passes.":v.id==="VAN-02"?"Book service this week to protect MOT date.":"No action needed."}</p></div></div>`;}).join("");
+  $("defectFeed").innerHTML=defects.length?defects.map(d=>`<div class="alert"><div class="ico">🧰</div><div><strong>Defect reported</strong><p>${esc(d)}</p></div></div>`).join(""):'<div class="empty">No open defects reported.</div>';
+  const delivered=Math.max(1,state.jobs.filter(j=>j.status==="delivered").length+42);
+  $("carbonTotal").textContent="1.84 t CO₂e";
+  $("costDelivery").textContent="£"+(486/delivered).toFixed(2);
+  $("fuelCost").textContent="£486 / mo";
+  $("secrText").textContent="SECR-ready summary: Scope 1 fleet emissions estimated 1.84 tCO₂e this month, down 18% after adding 2 electric vans. Intensity: 0.041 tCO₂e per £10k turnover (simulated). Export for annual reporting and customer tenders.";
+  const h=+$("chargeTime").value;
+  $("chargeTimeLabel").textContent="— "+String(h).padStart(2,"0")+":00"+(h>=23||h<5?" (off-peak ✅)":" (peak ⚠️)");
+}
+$("chargeTime").addEventListener("input",renderUK);
+$("ulezBtn").onclick=()=>{const bad=state.vehicles.filter(v=>!ukOf(v).ulez);toast(bad.length?`⚠️ ${bad.map(v=>v.id).join(", ")} not ULEZ compliant — £12.50/day in London. Reassign London jobs.`:"✅ All vehicles ULEZ compliant.");};
+$("walkBtn").onclick=()=>{$("walkStatus").textContent="Walkaround: ✅ tyres, lights, mirrors, load security checked "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});toast("✅ FORS-style walkaround check recorded.");};
+$("chargeBtn").onclick=()=>{const h=+$("chargeTime").value;const off=h>=23||h<5;$("chargePlan").textContent=off?"Smart schedule saved: EVs charge "+String(h).padStart(2,"0")+":00–05:00 off-peak, staggered to protect depot supply, 100% ready for 06:30 routes. Saving about £372/month vs peak.":"⚠️ That start time is peak tariff. AI recommends 23:00 start to save about £372/month.";toast(off?"🔋 Charging schedule optimised for off-peak.":"⚠️ Peak tariff — try 23:00.");};
+$("coachBtn").onclick=()=>toast("🤖 Coaching tips sent: following distance (Liam), smooth braking (Sofia), well done Amara ⭐");
+$("optimiseBtn").onclick=()=>{
+  const pending=state.jobs.filter(j=>j.status!=="delivered").length;
+  const miles=(pending*4.6).toFixed(1),mins=Math.round(pending*11),co2=(pending*1.9).toFixed(1);
+  $("optMiles").textContent=miles+" mi";$("optTime").textContent=mins+" min";$("optCo2").textContent=co2+" kg";
+  $("dispatchFeed").innerHTML=`<div class="alert"><div class="ico">✨</div><div><strong>Routes optimised for ${pending} active jobs</strong><p>Re-sequenced drops by time window, traffic, vehicle range and ULEZ status. VAN-02 kept out of central zones; EVs given range-safe routes. Saves ${miles} miles, ${mins} minutes and ${co2} kg CO₂ today.</p></div></div>`;
+  toast("🧠 AI dispatch optimised all routes.");
+};
+$("rerouteBtn").onclick=()=>{$("dispatchFeed").innerHTML=`<div class="alert"><div class="ico">🚦</div><div><strong>Dynamic re-route applied</strong><p>VAN-02 diverted around Bury roadworks via A58. ETA improved 41 → 33 min. Customer notified automatically.</p></div></div>`;const v=state.vehicles.find(x=>x.id==="VAN-02");if(v){v.eta=33;v.status="in-transit";save();renderAll();}toast("🚦 VAN-02 re-routed. ETA improved.");};
+$("reattemptBtn").onclick=()=>{$("dispatchFeed").innerHTML=`<div class="alert"><div class="ico">↩️</div><div><strong>Failed-delivery reattempt plan</strong><p>2 at-risk deliveries rescheduled into tomorrow 09:00–11:00 window when customers confirmed home. Safe-place photo + neighbour option offered by SMS.</p></div></div>`;toast("↩️ Reattempt plan created and customers messaged.");};
+$("defectBtn").onclick=()=>{const t=$("defectText").value.trim();if(!t){toast("Type the defect first.");return;}defects.unshift(t+" · "+new Date().toLocaleDateString("en-GB"));localStorage.setItem("fleetpulse-defects",JSON.stringify(defects));$("defectText").value="";renderUK();toast("🧰 Defect reported to maintenance.");};
+$("secrBtn").onclick=()=>{
+  const text="FleetPulse SECR Summary (simulated)\nCO2e this month: 1.84 t\nCost per delivery: "+$("costDelivery").textContent+"\nFuel + charging: £486/mo\nZEV readiness: "+$("zevScore").textContent+"\nGenerated "+new Date().toLocaleString("en-GB");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="fleetpulse-secr-summary.txt";a.click();URL.revokeObjectURL(a.href);
+  toast("🌍 SECR summary downloaded.");
+};
+
+const _renderAll=renderAll; renderAll=function(){_renderAll();renderUK();};
 renderAll();
 setInterval(tick,1200);
 setTimeout(()=>toast("👋 Welcome to FleetPulse. VAN-02 is delayed — check Alerts."),700);
