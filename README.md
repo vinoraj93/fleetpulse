@@ -52,6 +52,16 @@ Clean professional operations-console UI (inspired by modern fleet platforms suc
 - **Navigation:** 240px left sidebar (unique pulse logo mark, fleet search, Overview / Live map / Assets-Fleet / Jobs / Drivers / Safety / Compliance / Maintenance / Dispatch / Fuel & Energy-EV / Reports-Carbon / Compare, plus Customer tracking and Alerts) with scroll-spy active states; top bar with page title, alerts bell with live count, and user/org card.
 - **Mobile:** sidebar collapses to a hamburger drawer plus a horizontal-scroll nav under the top bar; cards, tables and KPI grids stack.
 - Minimal KPI cards with navy numbers, clean tables, light map, small (6–8px) radii and subtle shadows, Inter-like system font.
+- **Day / Night themes, same navigation and layout** — prominent Day/Night toggle in the top bar and sidebar; choice remembered in `localStorage` (`fleetpulse-theme`), first visit follows the device `prefers-color-scheme`, smooth colour transition, everything themed via CSS variables (cards, tables, sidebar, top bar, buttons, badges and the map):
+  - **Day:** clean professional white/light-grey `#F6F7F9`, navy `#0F263E`, blue `#0369EA`.
+  - **Night:** Vinoraj's portfolio palette — dark navy `#070812` / `#0b0d17`, violet `#a855f7`, pink `#ec4899`, teal `#2dd4bf`, off-white text, violet/pink gradient buttons and hero heading.
+
+## Real-time behaviour
+
+- Live UK clock in the top bar (Europe/London, date + time with seconds, updating every second) with a **“Live • updated Xs ago”** indicator (shows “Paused” when the simulation is paused).
+- Simulated telematics tick in real time: vans move on the map, ETAs and route progress count down, fuel and EV battery/range drain, KPI numbers (active vehicles, jobs in transit, delivered, on-time rate) update as the simulation moves, and a new live event lands in Alerts periodically.
+- Alerts and AI dashcam events carry relative timestamps (“just now”, “6 min ago”) that refresh every second.
+- Clearly labelled as simulated live data in-app; production would stream real tracker/dashcam telemetry over WebSockets.
 
 ## Tech
 
