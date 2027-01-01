@@ -44,6 +44,15 @@ A live delivery fleet platform by **Vinoraj Sinnarasa**, built for UK SMEs and r
 
 \*Quartix entry pricing is commonly advertised around £9.99 per vehicle per month; confirm current price, hardware and term at quartix.com. Samsara/Webfleet/RAM are typically quote-based. Competitor summary from public positioning, Jan 2027 — confirm before buying.
 
+## Design
+
+Clean professional operations-console UI (inspired by modern fleet platforms such as Samsara, with FleetPulse's own branding, wording and layout — no copied logo, name or text):
+
+- **Palette:** light grey background `#F6F7F9`, white cards, navy text/headings `#0F263E`, primary blue actions `#0369EA`, subtle borders `#DDE2E9`; green/amber/red used only for status. No colourful gradients.
+- **Navigation:** 240px left sidebar (unique pulse logo mark, fleet search, Overview / Live map / Assets-Fleet / Jobs / Drivers / Safety / Compliance / Maintenance / Dispatch / Fuel & Energy-EV / Reports-Carbon / Compare, plus Customer tracking and Alerts) with scroll-spy active states; top bar with page title, alerts bell with live count, and user/org card.
+- **Mobile:** sidebar collapses to a hamburger drawer plus a horizontal-scroll nav under the top bar; cards, tables and KPI grids stack.
+- Minimal KPI cards with navy numbers, clean tables, light map, small (6–8px) radii and subtle shadows, Inter-like system font.
+
 ## Tech
 
 Single-file HTML/CSS/JavaScript app for GitHub Pages with GitHub Actions CI. Data model ready for Node.js API + PostgreSQL; simulated map/telematics can be swapped for live maps, tracker and dashcam providers.
