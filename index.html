@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FleetPulse — Live Delivery Fleet Tracking by Vinoraj</title>
+<meta name="description" content="FleetPulse is a live delivery fleet dashboard with moving vans, jobs board, driver assignment, customer tracking, alerts and KPIs.">
+<style>
+:root{
+  --bg:#070b18;--panel:#0e1428;--panel2:#121a33;--line:#24304f;--ink:#f4f7ff;--muted:#9fb0cf;
+  --teal:#2dd4bf;--purple:#a855f7;--pink:#ec4899;--amber:#fbbf24;--red:#fb7185;--green:#34d399;--blue:#38bdf8;
+  --radius:20px;--shadow:0 22px 55px rgba(0,0,0,.38)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(168,85,247,.28),transparent 60%),
+  radial-gradient(800px 500px at -10% 20%,rgba(45,212,191,.18),transparent 55%),var(--bg);color:var(--ink)}
+a{color:#c4b5fd}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:30;background:rgba(7,11,24,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1280px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:950;font-size:26px;letter-spacing:-.04em}
+.logo span{background:linear-gradient(90deg,var(--teal),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.04);padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.live{display:inline-flex;align-items:center;gap:7px;color:#a7f3d0;font-weight:800;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.wrap{max-width:1280px;margin:auto;padding:24px 20px 70px}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:stretch;margin-bottom:20px}
+.hero-card,.card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.hero-card{padding:30px}
+.eyebrow{color:var(--teal);font-weight:900;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(36px,6vw,64px);line-height:.98;letter-spacing:-.05em;margin:12px 0}
+.grad{background:linear-gradient(90deg,var(--teal),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:18px;line-height:1.6;max-width:42em}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:900;color:#071018;background:linear-gradient(90deg,var(--teal),#67e8f9)}
+.btn.secondary{background:#1a2442;color:var(--ink);border:1px solid var(--line)}
+.btn.purple{background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff}
+.btn.small{padding:8px 11px;border-radius:11px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
+.kpi{background:rgba(7,11,24,.55);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:30px;letter-spacing:-.04em}
+.kpi span{color:var(--muted);font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:1.55fr .95fr;gap:20px;align-items:start}
+.card{padding:20px;margin-bottom:20px}
+.card h2{margin:0 0 6px;font-size:24px;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.mapbox{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#08111f}
+.mapbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+.toolbar{display:grid;grid-template-columns:1fr 170px;gap:10px;margin-bottom:14px}
+input,select{width:100%;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:#080d1d;color:var(--ink)}
+.vehicle{width:100%;text-align:left;color:var(--ink);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.vehicle:hover,.vehicle.selected{border-color:var(--teal);background:rgba(45,212,191,.08)}
+.vtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.vname{font-weight:950}
+.meta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:5px}
+.badge{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+.b-transit{background:rgba(56,189,248,.16);color:#7dd3fc}.b-delivered{background:rgba(52,211,153,.16);color:#6ee7b7}
+.b-pending{background:rgba(251,191,36,.16);color:#fcd34d}.b-delayed{background:rgba(251,113,133,.16);color:#fda4af}
+.b-maintenance{background:rgba(168,85,247,.18);color:#d8b4fe}.b-available{background:rgba(45,212,191,.16);color:#5eead4}
+.progress{height:8px;background:#1c2747;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--purple));border-radius:99px;transition:width .6s}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.col{background:rgba(7,11,24,.45);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:180px}
+.col h3{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.job{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px}
+.job b{display:block}
+.job p{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
+.job .row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.job select{padding:9px;font-size:13px}
+.alert{display:flex;gap:11px;padding:13px;border:1px solid var(--line);border-radius:15px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.alert .ico{font-size:20px}.alert p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.timeline{list-style:none;margin:18px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 20px 30px;color:var(--muted)}
+.timeline li:before{content:"";position:absolute;left:7px;top:4px;width:11px;height:11px;border-radius:50%;background:#334155;border:2px solid #64748b}
+.timeline li:after{content:"";position:absolute;left:12px;top:20px;bottom:0;width:2px;background:#24304f}
+.timeline li:last-child:after{display:none}
+.timeline li.done{color:var(--ink)}.timeline li.done:before{background:var(--teal);border-color:var(--teal)}
+.timeline b{display:block}.timeline span{font-size:13px}
+.track-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.big-eta{font-size:34px;font-weight:950;letter-spacing:-.04em}
+.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:50;display:grid;gap:10px;max-width:min(360px,calc(100vw - 36px))}
+.toast{background:#111a33;border:1px solid var(--teal);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);animation:rise .3s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}
+footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:980px){.hero,.grid{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:16px 13px 55px}.hero-card,.card{padding:17px}.kpis{grid-template-columns:1fr 1fr;padding:13px}.toolbar{grid-template-columns:1fr}.nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div><div class="logo">fleet<span>pulse</span></div><div class="tag">Live delivery operations · by Vinoraj</div></div>
+    <nav class="nav" aria-label="FleetPulse sections">
+      <a href="#map">Live map</a><a href="#fleet">Fleet</a><a href="#jobs">Jobs</a><a href="#tracking">Customer tracking</a><a href="#alerts">Alerts</a>
+    </nav>
+    <div class="live"><span class="dot" aria-hidden="true"></span><span id="liveLabel">Simulation live</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-card">
+      <div class="eyebrow">Manchester delivery network</div>
+      <h1 id="page-title">Every van. Every parcel.<br><span class="grad">One live pulse.</span></h1>
+      <p class="lead">FleetPulse helps dispatchers see moving vehicles, assign delivery jobs, warn customers about delays and keep every route on time — in one friendly dashboard.</p>
+      <div class="controls">
+        <button class="btn" id="playBtn" type="button" aria-pressed="true">⏸ Pause simulation</button>
+        <button class="btn secondary" id="speedBtn" type="button">Speed: 1×</button>
+        <button class="btn purple" id="newJobBtn" type="button">＋ New delivery job</button>
+        <button class="btn secondary" id="resetBtn" type="button">Reset demo data</button>
+      </div>
+    </div>
+    <div class="card kpis" aria-label="Fleet key performance indicators">
+      <div class="kpi"><b id="kpiActive">–</b><span>Active vehicles</span></div>
+      <div class="kpi"><b id="kpiTransit">–</b><span>Jobs in transit</span></div>
+      <div class="kpi"><b id="kpiDelivered">–</b><span>Delivered today</span></div>
+      <div class="kpi"><b id="kpiOnTime">–</b><span>On-time rate</span></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card" id="map" aria-labelledby="map-title">
+        <h2 id="map-title">🗺️ Live fleet map</h2>
+        <p class="sub">Vans move along their routes in real time. Select a vehicle in the fleet list to highlight it here.</p>
+        <div class="mapbox">
+          <svg id="mapSvg" viewBox="0 0 800 500" role="img" aria-label="Stylised map of Manchester delivery routes with moving vans">
+            <defs>
+              <linearGradient id="routeGrad" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="800" height="500" fill="#08111f"/>
+            <g stroke="#16233f" stroke-width="1">
+              <path d="M0 80H800M0 160H800M0 240H800M0 320H800M0 400H800M100 0V500M200 0V500M300 0V500M400 0V500M500 0V500M600 0V500M700 0V500"/>
+            </g>
+            <path d="M-20 390 C150 330 230 430 390 360 S650 250 830 300" fill="none" stroke="#123b4a" stroke-width="34" stroke-linecap="round" opacity=".8"/>
+            <g fill="none" stroke="#26365c" stroke-width="15" stroke-linecap="round">
+              <path d="M60 440 L250 300 L400 250 L610 120 L760 70"/>
+              <path d="M80 70 L260 180 L400 250 L560 360 L730 440"/>
+              <path d="M400 250 L400 60"/><path d="M400 250 L120 250"/><path d="M400 250 L700 250"/>
+            </g>
+            <g id="routeLayer" fill="none" stroke="url(#routeGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 9" opacity=".9"></g>
+            <g font-family="Inter,system-ui" font-size="14" fill="#9fb0cf" font-weight="700">
+              <text x="48" y="52">Bury</text><text x="668" y="52">Oldham</text><text x="58" y="472">Trafford</text>
+              <text x="650" y="472">Stockport</text><text x="372" y="228">Manchester depot</text><text x="96" y="232">Salford</text>
+            </g>
+            <g id="pinLayer"></g>
+            <circle cx="400" cy="250" r="17" fill="#a855f7" filter="url(#glow)"/>
+            <text x="400" y="256" text-anchor="middle" font-size="16">🏭</text>
+            <g id="vanLayer"></g>
+          </svg>
+        </div>
+        <div class="legend"><span><i style="background:#2dd4bf"></i>On route</span><span><i style="background:#fbbf24"></i>Delayed</span><span><i style="background:#a855f7"></i>Depot / maintenance</span><span>📍 Delivery destination</span></div>
+      </section>
+
+      <section class="card" id="jobs" aria-labelledby="jobs-title">
+        <h2 id="jobs-title">📦 Delivery jobs board</h2>
+        <p class="sub">Assign pending jobs to a driver, move work through the day and keep customers informed.</p>
+        <div class="board" id="board"></div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card" id="fleet" aria-labelledby="fleet-title">
+        <h2 id="fleet-title">🚐 Fleet</h2>
+        <p class="sub">Search by driver, vehicle, area or status.</p>
+        <div class="toolbar">
+          <div><label class="sr" for="search">Search fleet</label><input id="search" type="search" placeholder="Search driver, van, area…"></div>
+          <div><label class="sr" for="statusFilter">Filter by status</label>
+            <select id="statusFilter"><option value="all">All statuses</option><option value="in-transit">In transit</option><option value="delayed">Delayed</option><option value="available">Available</option><option value="maintenance">Maintenance</option></select>
+          </div>
+        </div>
+        <div id="vehicleList"></div>
+      </section>
+
+      <section class="card" id="tracking" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">📍 Customer tracking</h2>
+        <p class="sub">This is the friendly view your customer sees after ordering.</p>
+        <label for="trackSelect"><strong>Choose a delivery</strong></label>
+        <select id="trackSelect" style="margin-top:8px"></select>
+        <div id="trackingView" style="margin-top:18px"></div>
+      </section>
+
+      <section class="card" id="alerts" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">⚠️ Alerts</h2>
+        <p class="sub">Delays, maintenance and anything needing dispatcher attention.</p>
+        <div id="alertList"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>Built by <a href="https://vinoraj.co.uk">Vinoraj Sinnarasa</a> · FleetPulse demo data is simulated and saved only in your browser.</footer>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ROUTES = {
+  north:[[400,250],[335,190],[260,180],[170,120],[92,76]],
+  east:[[400,250],[520,205],[610,120],[700,82],[756,68]],
+  south:[[400,250],[470,315],[560,360],[650,405],[728,438]],
+  west:[[400,250],[300,250],[190,250],[118,250]],
+  central:[[400,250],[430,190],[405,120],[400,64]],
+  salford:[[400,250],[315,300],[250,300],[150,385],[66,438]]
+};
+const SEED = {
+  vehicles:[
+    {id:"VAN-01",driver:"Amara Khan",status:"in-transit",route:"east",area:"Oldham",progress:.38,speed:.010,eta:24,parcels:18,fuel:76},
+    {id:"VAN-02",driver:"Liam Murphy",status:"delayed",route:"north",area:"Bury",progress:.55,speed:.006,eta:41,parcels:12,fuel:58},
+    {id:"VAN-03",driver:"Priya Nair",status:"in-transit",route:"south",area:"Stockport",progress:.24,speed:.012,eta:32,parcels:21,fuel:84},
+    {id:"VAN-04",driver:"Tom Becker",status:"available",route:"west",area:"Salford",progress:.08,speed:.011,eta:12,parcels:0,fuel:91},
+    {id:"VAN-05",driver:"Sofia Rossi",status:"in-transit",route:"salford",area:"Trafford",progress:.67,speed:.009,eta:18,parcels:9,fuel:63},
+    {id:"VAN-06",driver:"Noah Williams",status:"maintenance",route:"central",area:"Depot",progress:0,speed:0,eta:0,parcels:0,fuel:34}
+  ],
+  jobs:[
+    {id:"FP-1048",customer:"Harbour Café",area:"Oldham",items:"Coffee beans × 6",status:"in-transit",driver:"Amara Khan",vehicle:"VAN-01",window:"10:00–11:00",eta:24,priority:"High"},
+    {id:"FP-1049",customer:"Northgate Pharmacy",area:"Bury",items:"Medical supplies × 3",status:"in-transit",driver:"Liam Murphy",vehicle:"VAN-02",window:"10:30–11:30",eta:41,priority:"Urgent"},
+    {id:"FP-1050",customer:"Bloom Florist",area:"Stockport",items:"Fresh flowers × 12",status:"in-transit",driver:"Priya Nair",vehicle:"VAN-03",window:"11:00–12:00",eta:32,priority:"High"},
+    {id:"FP-1051",customer:"City Books",area:"Salford",items:"Books × 4 boxes",status:"pending",driver:"",vehicle:"",window:"12:00–13:00",eta:55,priority:"Normal"},
+    {id:"FP-1052",customer:"Metro Gym",area:"Trafford",items:"Towels × 40",status:"in-transit",driver:"Sofia Rossi",vehicle:"VAN-05",window:"10:45–11:45",eta:18,priority:"Normal"},
+    {id:"FP-1053",customer:"Riverside Hotel",area:"Manchester",items:"Linen × 8 bags",status:"pending",driver:"",vehicle:"",window:"13:00–14:00",eta:80,priority:"Normal"},
+    {id:"FP-1044",customer:"Green Grocer",area:"Didsbury",items:"Vegetables × 15",status:"delivered",driver:"Tom Becker",vehicle:"VAN-04",window:"08:00–09:00",eta:0,priority:"Normal"},
+    {id:"FP-1045",customer:"TechFix Studio",area:"Ancoats",items:"Laptops × 5",status:"delivered",driver:"Amara Khan",vehicle:"VAN-01",window:"08:30–09:30",eta:0,priority:"High"}
+  ],
+  alerts:[
+    {icon:"🚦",title:"Traffic delay on VAN-02",text:"Roadworks near Bury added about 14 minutes. Customer has been notified.",level:"delayed"},
+    {icon:"🔧",title:"VAN-06 maintenance due",text:"Brake inspection booked at the depot today at 15:00. Do not assign new jobs.",level:"maintenance"},
+    {icon:"⛽",title:"Fuel check",text:"VAN-02 is at 58% fuel — enough for today, refuel before tomorrow's first route.",level:"pending"}
+  ]
+};
+let state;
+try { state = JSON.parse(localStorage.getItem("fleetpulse-v1")) || structuredClone(SEED); }
+catch(e){ state = structuredClone(SEED); }
+let playing = true, speed = 1, selectedVehicle = "VAN-01", selectedJob = "FP-1048", jobCounter = 1054;
+
+function save(){ localStorage.setItem("fleetpulse-v1", JSON.stringify(state)); }
+function toast(msg){
+  const el=document.createElement("div"); el.className="toast"; el.textContent=msg;
+  $("toasts").appendChild(el); setTimeout(()=>el.remove(),4200);
+}
+function statusBadge(status){
+  const map={"in-transit":["b-transit","In transit"],"delivered":["b-delivered","Delivered"],"pending":["b-pending","Pending"],"delayed":["b-delayed","Delayed"],"maintenance":["b-maintenance","Maintenance"],"available":["b-available","Available"]};
+  const m=map[status]||["b-pending",status]; return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+function pointOnRoute(route, progress){
+  const pts=ROUTES[route]; let lengths=[],total=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);lengths.push(d);total+=d;}
+  let target=progress*total;
+  for(let i=0;i<lengths.length;i++){
+    if(target<=lengths[i]){const t=lengths[i]?target/lengths[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];}
+    target-=lengths[i];
+  }
+  return pts[pts.length-1];
+}
+function renderMap(){
+  $("routeLayer").innerHTML=Object.values(ROUTES).map(pts=>`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`).join("");
+  $("pinLayer").innerHTML=Object.values(ROUTES).map(pts=>{const p=pts[pts.length-1];return `<text x="${p[0]}" y="${p[1]-10}" text-anchor="middle" font-size="20">📍</text>`;}).join("");
+  $("vanLayer").innerHTML=state.vehicles.map(v=>{
+    const [x,y]=pointOnRoute(v.route,v.progress);
+    const colour=v.status==="delayed"?"#fbbf24":v.status==="maintenance"?"#a855f7":"#2dd4bf";
+    const ring=v.id===selectedVehicle?`<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>`:"";
+    return `${ring}<g><circle cx="${x}" cy="${y}" r="19" fill="${colour}" stroke="#071018" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17">🚐</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="12" font-weight="800" fill="#e2e8f0">${esc(v.id)}</text></g>`;
+  }).join("");
+}
+function renderKpis(){
+  const active=state.vehicles.filter(v=>v.status!=="maintenance").length;
+  const transit=state.jobs.filter(j=>j.status==="in-transit").length;
+  const delivered=state.jobs.filter(j=>j.status==="delivered").length;
+  const delayed=state.vehicles.filter(v=>v.status==="delayed").length;
+  $("kpiActive").textContent=active+"/"+state.vehicles.length;
+  $("kpiTransit").textContent=transit;
+  $("kpiDelivered").textContent=delivered;
+  $("kpiOnTime").textContent=Math.max(82,100-delayed*6)+"%";
+}
+function renderVehicles(){
+  const q=$("search").value.trim().toLowerCase(), f=$("statusFilter").value;
+  const list=state.vehicles.filter(v=>(f==="all"||v.status===f)&&(!q||JSON.stringify(v).toLowerCase().includes(q)));
+  $("vehicleList").innerHTML=list.length?list.map(v=>`
+    <button type="button" class="vehicle ${v.id===selectedVehicle?"selected":""}" data-vehicle="${esc(v.id)}" aria-pressed="${v.id===selectedVehicle}">
+      <span class="vtop"><span class="vname">🚐 ${esc(v.id)} · ${esc(v.driver)}</span>${statusBadge(v.status)}</span>
+      <span class="meta">${esc(v.area)} route · ${v.parcels} parcels · Fuel ${v.fuel}%<br>${v.status==="maintenance"?"At depot for brake inspection":v.status==="available"?"Ready for the next job":"ETA "+Math.max(1,Math.round(v.eta))+" min · "+Math.round(v.progress*100)+"% of route complete"}</span>
+      <span class="progress" aria-hidden="true"><i style="width:${Math.round(v.progress*100)}%"></i></span>
+    </button>`).join(""):`<div class="empty">No vehicles match your search.</div>`;
+  document.querySelectorAll("[data-vehicle]").forEach(b=>b.onclick=()=>{selectedVehicle=b.dataset.vehicle;renderAll();});
+}
+function driverOptions(current){
+  const drivers=state.vehicles.filter(v=>v.status!=="maintenance");
+  return `<option value="">Assign driver…</option>`+drivers.map(v=>`<option value="${esc(v.driver)}" ${v.driver===current?"selected":""}>${esc(v.driver)} (${esc(v.id)})</option>`).join("");
+}
+function jobCard(j){
+  const action=j.status==="pending"
+    ? `<div class="row"><label class="sr" for="assign-${j.id}">Assign ${j.id} to driver</label><select id="assign-${j.id}" data-assign="${j.id}">${driverOptions(j.driver)}</select><button class="btn small" type="button" data-start="${j.id}">Start</button></div>`
+    : j.status==="in-transit"
+    ? `<div class="row"><span class="meta">🚐 ${esc(j.driver)} · ETA ${Math.max(1,Math.round(j.eta))} min</span><button class="btn small" type="button" data-deliver="${j.id}">Delivered ✓</button></div>`
+    : `<p>✅ Delivered by ${esc(j.driver||"driver")}</p>`;
+  return `<article class="job"><b>${esc(j.id)} · ${esc(j.customer)}</b>
+    <p>📍 ${esc(j.area)} · ${esc(j.items)}<br>🕐 ${esc(j.window)} · Priority: ${esc(j.priority)}</p>${action}</article>`;
+}
+function renderBoard(){
+  const cols=[["pending","⏳ Pending"],["in-transit","🚐 In transit"],["delivered","✅ Delivered"]];
+  $("board").innerHTML=cols.map(([status,title])=>{
+    const jobs=state.jobs.filter(j=>j.status===status);
+    return `<div class="col"><h3>${title} (${jobs.length})</h3>${jobs.length?jobs.map(jobCard).join(""):`<div class="empty">No jobs here</div>`}</div>`;
+  }).join("");
+  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{
+    const job=state.jobs.find(j=>j.id===b.dataset.start);
+    const sel=document.querySelector(`[data-assign="${job.id}"]`);
+    if(!sel.value){toast("Please choose a driver first.");sel.focus();return;}
+    const vehicle=state.vehicles.find(v=>v.driver===sel.value);
+    job.driver=sel.value;job.vehicle=vehicle.id;job.status="in-transit";
+    vehicle.status="in-transit";vehicle.parcels+=1;selectedJob=job.id;
+    save();renderAll();toast(`✅ ${job.id} assigned to ${job.driver}. Customer tracking is live.`);
+  });
+  document.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>deliverJob(b.dataset.deliver,true));
+}
+function deliverJob(id,manual){
+  const job=state.jobs.find(j=>j.id===id); if(!job||job.status==="delivered")return;
+  job.status="delivered";job.eta=0;
+  const v=state.vehicles.find(x=>x.id===job.vehicle);
+  if(v){v.parcels=Math.max(0,v.parcels-1);if(v.parcels===0&&v.status!=="maintenance")v.status="available";}
+  save();renderAll();
+  toast(`🎉 ${job.id} delivered to ${job.customer}.`);
+}
+function renderTracking(){
+  const sel=$("trackSelect");
+  const current=sel.value||selectedJob;
+  sel.innerHTML=state.jobs.map(j=>`<option value="${esc(j.id)}">${esc(j.id)} — ${esc(j.customer)} (${esc(j.status.replace("-"," "))})</option>`).join("");
+  sel.value=state.jobs.some(j=>j.id===current)?current:state.jobs[0].id;
+  selectedJob=sel.value;
+  const j=state.jobs.find(x=>x.id===selectedJob);
+  const steps=[
+    ["Order received","We have your delivery details.",true],
+    ["Packed at depot","Your parcel is labelled and ready.",j.status!=="pending"||!!j.driver],
+    ["Out for delivery",j.driver?`${j.driver} is on the way in ${j.vehicle}.`:"Waiting for a driver to be assigned.",j.status==="in-transit"||j.status==="delivered"],
+    ["Delivered","Enjoy! A photo confirmation is saved.",j.status==="delivered"]
+  ];
+  $("trackingView").innerHTML=`
+    <div class="track-head"><div><strong>${esc(j.customer)}</strong><div class="meta">${esc(j.id)} · ${esc(j.area)} · ${esc(j.items)}</div></div>
+    <div style="text-align:right"><div class="big-eta">${j.status==="delivered"?"Done ✓":Math.max(1,Math.round(j.eta))+" min"}</div><div class="meta">Estimated arrival · ${esc(j.window)}</div></div></div>
+    <ol class="timeline">${steps.map(s=>`<li class="${s[2]?"done":""}"><b>${s[0]}</b><span>${esc(s[1])}</span></li>`).join("")}</ol>
+    <button class="btn secondary small" type="button" id="notifyBtn">🔔 Notify customer</button>`;
+  $("notifyBtn").onclick=()=>toast(`📩 Tracking update sent to ${j.customer}.`);
+}
+function renderAlerts(){
+  $("alertList").innerHTML=state.alerts.map(a=>`<div class="alert"><div class="ico" aria-hidden="true">${a.icon}</div><div><strong>${esc(a.title)}</strong> ${statusBadge(a.level)}<p>${esc(a.text)}</p></div></div>`).join("");
+}
+function renderAll(){renderMap();renderKpis();renderVehicles();renderBoard();renderTracking();renderAlerts();}
+function tick(){
+  if(!playing)return;
+  state.vehicles.forEach(v=>{
+    if(v.status==="in-transit"||v.status==="delayed"){
+      v.progress=Math.min(1,v.progress+v.speed*speed*.12);
+      v.eta=Math.max(1,v.eta-.18*speed);
+      if(v.progress>=1){
+        v.progress=.06;v.eta=38;
+        const job=state.jobs.find(j=>j.vehicle===v.id&&j.status==="in-transit");
+        if(job)deliverJob(job.id,false);
+      }
+    }
+  });
+  state.jobs.forEach(j=>{if(j.status==="in-transit")j.eta=Math.max(1,j.eta-.18*speed);});
+  save();renderAll();
+}
+$("playBtn").onclick=()=>{
+  playing=!playing;
+  $("playBtn").textContent=playing?"⏸ Pause simulation":"▶ Play simulation";
+  $("playBtn").setAttribute("aria-pressed",String(playing));
+  $("liveLabel").textContent=playing?"Simulation live":"Simulation paused";
+  toast(playing?"▶ Simulation resumed.":"⏸ Simulation paused.");
+};
+$("speedBtn").onclick=()=>{
+  speed=speed===1?2:speed===2?4:1;
+  $("speedBtn").textContent="Speed: "+speed+"×";
+};
+$("newJobBtn").onclick=()=>{
+  const samples=[["Sunrise Bakery","Chorlton","Bread & pastries × 20"],["Pet Corner","Withington","Pet food × 10"],["Studio Nine","Northern Quarter","Art supplies × 7"],["Fresh Mart","Levenshulme","Groceries × 18"]];
+  const s=samples[Math.floor(Math.random()*samples.length)];
+  const job={id:"FP-"+(jobCounter++),customer:s[0],area:s[1],items:s[2],status:"pending",driver:"",vehicle:"",window:"14:00–15:00",eta:65,priority:"Normal"};
+  state.jobs.unshift(job);selectedJob=job.id;save();renderAll();
+  toast(`📦 New job ${job.id} created for ${job.customer}. Assign a driver to start it.`);
+  document.querySelector("#jobs").scrollIntoView({behavior:"smooth"});
+};
+$("resetBtn").onclick=()=>{
+  state=structuredClone(SEED);selectedVehicle="VAN-01";selectedJob="FP-1048";save();renderAll();
+  toast("↺ Demo data reset to the original fleet.");
+};
+$("search").addEventListener("input",renderVehicles);
+$("statusFilter").addEventListener("change",renderVehicles);
+$("trackSelect").addEventListener("change",e=>{selectedJob=e.target.value;renderTracking();});
+renderAll();
+setInterval(tick,1200);
+setTimeout(()=>toast("👋 Welcome to FleetPulse. VAN-02 is delayed — check Alerts."),700);
+</script>
+</body>
+</html>
